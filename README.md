@@ -24,13 +24,13 @@ It's the `gs://` counterpart to VisiData's built-in S3 loader, and it needs
 
 ### Installing
 
-    vdpm install gcs --source https://github.com/berkodeon/visidata-plugins/blob/main/gcs.py
+    vdpm install gcs --source https://raw.githubusercontent.com/berkodeon/visidata-plugins/refs/heads/main/gcs.py
     vdpm enable gcs
 
 Or by hand:
 
     curl -o ~/.visidata/plugins/gcs.py \
-      https://raw.githubusercontent.com/berkodeon/visidata-plugins/main/gcs.py
+      https://raw.githubusercontent.com/berkodeon/visidata-plugins/refs/heads/main/gcs.py
     echo 'import plugins.gcs' >> ~/.visidatarc
 
 ### Using it
@@ -121,6 +121,32 @@ than objects. It's normally inferred from your credentials; set `--gs-project`
 if it isn't, and note that `--gs-token=anon` can't list buckets at all — GCS
 denies `storage.buckets.list` to anonymous callers. Anonymous access works fine
 once you name a bucket.
+
+## vdpm
+
+Points `System > Plugins Sheet` at [vdpm](https://github.com/berkodeon/vdpm).
+VisiData's own plugins sheet only lists plugins installed as pip entry points,
+so it shows nothing for anything vdpm put in `~/.visidata/plugins` — this hands
+the terminal over to `vdpm interactive` instead, and picks VisiData back up when
+you quit it.
+
+    vdpm install vdpm --source https://raw.githubusercontent.com/berkodeon/visidata-plugins/refs/heads/main/vdpm.py
+    vdpm enable vdpm
+
+It also needs the `vdpm` binary on PATH:
+
+    cargo install --git https://github.com/berkodeon/vdpm
+
+If you're working from a local build instead, point `vdpm_cmd` at it:
+
+    vd --vdpm-cmd=/path/to/vdpm
+
+Note that vdpm regenerates `.visidatarc` from its own registry, so that option
+won't survive being set there — putting the binary on PATH avoids the problem.
+
+Anything you enable or disable applies the next time VisiData starts. A running
+process can't unload a plugin that has already registered its commands and
+options, so there's no way to make it live.
 
 ## License
 
