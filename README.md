@@ -35,6 +35,7 @@ Or by hand:
 
 ### Using it
 
+    vd gs://                               # browse every bucket in the project
     vd gs://my-bucket/                     # browse a bucket
     vd gs://my-bucket/exports/2026-08/     # browse a prefix
     vd 'gs://my-bucket/exports/**/*.csv'   # glob
@@ -114,6 +115,12 @@ buckets, `cloud` for metadata-server credentials on GCE/GKE, or a path to a serv
 account JSON file. `--gs-project` sets the billing project, `--gs-endpoint` points
 at an emulator, and `--gs-requester-pays` does what it says. All of them are also
 settable from `.visidatarc` in the usual way.
+
+Bare `gs://` is the one path that needs a project, since it lists buckets rather
+than objects. It's normally inferred from your credentials; set `--gs-project`
+if it isn't, and note that `--gs-token=anon` can't list buckets at all — GCS
+denies `storage.buckets.list` to anonymous callers. Anonymous access works fine
+once you name a bucket.
 
 ## License
 

@@ -182,9 +182,10 @@ class GCSDirSheet(Sheet):
 
         Listing a single prefix chops that prefix off, so the sheet reads like a
         directory browser.  Glob matches keep their full key, since they can come
-        from anywhere under the bucket.
+        from anywhere under the bucket.  Buckets come back with a trailing slash,
+        so that is stripped before the name is split up.
         """
-        name, _ = split_generation(row.get("name", ""))
+        name, _ = split_generation(row.get("name", "").rstrip("/"))
         if self.use_glob_matching:
             return name
         if name.startswith(self._display_prefix):
@@ -194,6 +195,17 @@ class GCSDirSheet(Sheet):
     def local_filename(self, row):
         """The default local filename to download *row* into."""
         return split_generation(row["name"])[0].rstrip("/").rpartition("/")[2]
+
+    def _listable(self):
+        """Whether the source path is something GCS can be asked to list.
+
+        ``gs://`` on its own lists every bucket in the project, but gcsfs raises
+        "Required parameter: project" rather than answering exists() for it, so
+        that case is recognised by shape instead of by asking.
+        """
+        if not self.source.given.split("://", 1)[-1].strip("/"):
+            return True
+        return self.fs.exists(self.source.given)
 
     def _iterdir(self, path, dir_depth, depth=0):
         """Walk *path*, recursing into prefixes up to *dir_depth* levels deep."""
@@ -209,7 +221,7 @@ class GCSDirSheet(Sheet):
         rather than an extra request per key, so version-aware mode costs no
         more round trips than the plain one.
         """
-        if not (self.use_glob_matching or self.fs.exists(self.source.given)):
+        if not (self.use_glob_matching or self._listable()):
             vd.fail(f"unable to open GCS path: {self.source.given}")
 
         self.column("latest").hide(not self.version_aware)
@@ -232,7 +244,7 @@ class GCSDirSheet(Sheet):
                 GCSPath(
                     "gs://" + split_generation(row["name"])[0],
                     version_aware=self.version_aware,
-                    generation=row.get("generation"),
+                    generation=row.get("generation") if row.get("type") == "file" else None,
                 )
             )
             for row in rows
